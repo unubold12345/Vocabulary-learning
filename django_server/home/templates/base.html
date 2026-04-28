@@ -1,0 +1,695 @@
+<!--home/templates/base.html -->
+{% csrf_token %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Vocabulary{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/opendyslexic">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {}
+        }
+      }
+    </script>
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#0a0a0a">
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #0a0a0a;
+        color: #e5e5e5;
+      }
+      @media (max-width: 1023px) {
+        #home-container {
+          padding-left: 0 !important;
+          padding-right: 0 !important;
+        }
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #444;
+      }
+
+      .dropdown-enter {
+        animation: slideDown 0.15s ease-out;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .animate-spin {
+        animation: spin 0.8s linear infinite;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center text-gray-300 pb-20 lg:pb-0">
+    <!-- Page Transition Loader -->
+    <div id="page-loader" class="fixed inset-0 bg-[#0a0a0a] z-[100] flex items-center justify-center transition-transform duration-300 ease-out pb-20 lg:pb-0">
+      <div class="flex flex-col items-center gap-4">
+        <div class="w-10 h-10 border-3 border-gray-700 border-t-white rounded-full animate-spin"></div>
+        <span class="text-gray-400 text-sm">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="w-full bg-[#0f0f0f] text-gray-200 p-4 sticky top-0 z-50 border-b border-[#1a1a1a] hidden lg:block">
+      <div class="container mx-auto flex items-center justify-between">
+        <!-- Left: Logo -->
+        <div class="flex items-center space-x-2">
+          <a href="{% url 'home:index' %}" class="text-xl font-bold text-white hover:text-gray-300 transition-colors flex items-center gap-2">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Center: Navigation Links (Desktop) -->
+        <div class="hidden lg:flex items-center space-x-1">
+          <!-- Learning Dropdown -->
+          <div class="relative group">
+            <button class="px-4 py-2 rounded-lg hover:bg-[#1a1a1a] transition-colors flex items-center space-x-1">
+              <span>Learning</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="absolute left-0 mt-2 w-44 bg-[#141414] rounded-lg border border-[#2a2a2a] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 dropdown-enter">
+              <a href="{% url 'home:vocabulary' %}" class="block px-4 py-2 hover:bg-[#1a1a1a] rounded-t-lg transition-colors text-sm">Words</a>
+              <a href="{% url 'home:vocabulary_quiz' %}" class="block px-4 py-2 hover:bg-[#1a1a1a] transition-colors text-sm">Quiz</a>
+              <a href="{% url 'home:vocabulary_converter' %}" class="block px-4 py-2 hover:bg-[#1a1a1a] rounded-b-lg transition-colors text-sm">Converter</a>
+            </div>
+          </div>
+
+          <!-- Friends Dropdown (Desktop Only) -->
+          <div class="relative group hidden lg:block">
+            <button id="friends-btn" class="px-4 py-2 rounded-lg hover:bg-[#1a1a1a] transition-colors flex items-center space-x-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <span>Friends</span>
+              <span id="friend-request-badge" class="hidden bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+            </button>
+            <div id="friends-dropdown" class="absolute left-0 mt-2 w-72 bg-[#141414] rounded-lg border border-[#2a2a2a] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 dropdown-enter z-50 p-3">
+              <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-semibold text-gray-200">Friends</h3>
+                <button onclick="openAddFriendModal()" class="px-3 py-1 bg-white text-black text-xs rounded-md hover:bg-gray-200 transition-colors">Add</button>
+              </div>
+              <div id="friend-requests-section" class="mb-3 hidden">
+                <p class="text-xs font-medium text-gray-500 mb-2">Requests</p>
+                <div id="friend-requests-list" class="space-y-2 max-h-32 overflow-y-auto"></div>
+              </div>
+              <div id="friends-list-container">
+                <p class="text-xs font-medium text-gray-500 mb-2">Your Friends</p>
+                <div id="friends-list" class="space-y-1 max-h-40 overflow-y-auto">
+                  <p id="no-friends-text" class="text-gray-600 text-xs text-center py-3">No friends yet</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: User & Mobile Menu -->
+        <div class="flex items-center space-x-2">
+          {% if user.is_authenticated %}
+          <!-- Friends Button (Mobile Only) -->
+          <button onclick="openFriendsPanel()" class="relative p-2 rounded-lg hover:bg-[#1a1a1a] transition-colors lg:hidden" title="Friends">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span id="friends-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+
+          <div class="relative group">
+            <button class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors focus:outline-none">
+              <div class="w-8 h-8 rounded-full bg-[#2a2a2a] flex items-center justify-center text-white font-medium text-sm">
+                {% if user.profile.picture and user.profile.picture.url %}
+                  <img src="{{ user.profile.picture.url }}" alt="Profile" class="w-full h-full object-cover rounded-full">
+                {% else %}
+                  {{ user.username|slice:":1"|upper }}
+                {% endif %}
+              </div>
+              <svg class="w-4 h-4 text-gray-500 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="absolute right-0 mt-2 w-40 bg-[#141414] rounded-lg border border-[#2a2a2a] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 dropdown-enter z-50">
+              <a href="{% url 'home:user_profile' %}" class="block px-4 py-2.5 hover:bg-[#1a1a1a] rounded-t-lg transition-colors text-sm">
+                Profile
+              </a>
+              <button id="install-app-btn" class="hidden w-full text-left px-4 py-2.5 hover:bg-[#1a1a1a] transition-colors text-sm text-white">
+                📲 Install App
+              </button>
+              <a href="{% url 'home:user_logout' %}" class="block px-4 py-2.5 text-red-400 hover:bg-[#1a1a1a] rounded-b-lg transition-colors text-sm">
+                Logout
+              </a>
+            </div>
+          </div>
+          {% else %}
+          <a href="{% url 'home:user_login' %}" class="px-4 py-2 text-gray-300 font-medium rounded-md hover:bg-[#1a1a1a] transition-colors text-sm">
+            Login
+          </a>
+          <a href="{% url 'home:register' %}" class="px-4 py-2 bg-white text-black font-medium rounded-md hover:bg-gray-200 transition-colors text-sm">
+            Register
+          </a>
+          {% endif %}
+
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" class="hidden p-2 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden mt-4 pb-4 border-t border-[#1a1a1a]">
+        <div class="space-y-1 mt-4">
+          <a href="{% url 'home:vocabulary' %}" class="block px-4 py-2 rounded-lg hover:bg-[#1a1a1a] transition-colors text-sm">Vocabulary</a>
+          <a href="{% url 'home:vocabulary_quiz' %}" class="block px-4 py-2 rounded-lg hover:bg-[#1a1a1a] transition-colors text-sm">Quiz</a>
+          <a href="{% url 'home:vocabulary_converter' %}" class="block px-4 py-2 rounded-lg hover:bg-[#1a1a1a] transition-colors text-sm">Converter</a>
+          {% if user.is_authenticated %}
+          <a href="{% url 'home:user_logout' %}" class="block px-4 py-2 text-red-400 rounded-lg hover:bg-[#1a1a1a] transition-colors text-sm">Logout</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Bottom Navbar -->
+    <nav class="w-full bg-[#0f0f0f] text-gray-200 p-3 fixed bottom-0 z-50 border-t border-[#1a1a1a] lg:hidden">
+      <div class="flex items-center justify-around">
+        <a href="{% url 'home:index' %}" class="bottom-nav-item flex flex-col items-center gap-1 p-2 rounded-lg transition-colors w-16" data-path="/">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="text-xs">Home</span>
+        </a>
+        <a href="{% url 'home:vocabulary' %}" class="bottom-nav-item flex flex-col items-center gap-1 p-2 rounded-lg transition-colors w-16" data-path="/sections/">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          <span class="text-xs">Words</span>
+        </a>
+        <a href="{% url 'home:vocabulary_quiz' %}" class="bottom-nav-item flex flex-col items-center gap-1 p-2 rounded-lg transition-colors w-16" data-path="/vocabulary_quiz/">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="text-xs">Quiz</span>
+        </a>
+        <button onclick="openFriendsPanel()" class="bottom-nav-item flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-[#1a1a1a] transition-colors w-16" id="friends-nav-btn">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-xs">Friends</span>
+        </button>
+        <div class="relative group w-16">
+          <button class="bottom-nav-item flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-[#1a1a1a] transition-colors w-full" id="profile-nav-btn">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <span class="text-xs">Profile</span>
+          </button>
+          <div class="absolute bottom-full mb-2 right-0 w-40 bg-[#141414] rounded-lg border border-[#2a2a2a] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 dropdown-enter z-50">
+            <a href="{% url 'home:user_profile' %}" class="block px-4 py-2.5 hover:bg-[#1a1a1a] rounded-t-lg transition-colors text-sm">View Profile</a>
+            <button id="install-app-btn-mobile" class="hidden w-full text-left px-4 py-2.5 hover:bg-[#1a1a1a] transition-colors text-sm text-white">
+              📲 Install App
+            </button>
+            <a href="{% url 'home:user_logout' %}" class="block px-4 py-2.5 text-red-400 hover:bg-[#1a1a1a] rounded-b-lg transition-colors text-sm">Logout</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Friends Slide-out Panel -->
+    <div id="friends-panel" class="fixed inset-0 z-50 hidden">
+      <div id="friends-panel-backdrop" class="absolute inset-0 bg-black/80" onclick="closeFriendsPanel()"></div>
+      <div id="friends-panel-content" class="absolute bottom-0 left-0 right-0 h-[85vh] bg-[#0f0f0f] transform translate-y-full transition-transform duration-300 ease-out flex flex-col rounded-t-2xl border-t border-[#1a1a1a]">
+        <div class="p-4 border-b border-[#1a1a1a] flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-white">Friends</h2>
+          <button onclick="closeFriendsPanel()" class="p-2 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="p-4 border-b border-[#1a1a1a]">
+          <button onclick="openAddFriendModal()" class="w-full px-4 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            Add Friend
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+          <div id="panel-friends-requests" class="mb-4">
+            <h3 class="text-xs font-medium text-gray-500 mb-2">Requests</h3>
+            <div id="panel-friends-requests-list"></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-medium text-gray-500 mb-2">Your Friends (<span id="panel-friends-count">0</span>)</h3>
+            <div id="panel-friends-list" class="grid grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="w-full max-w-4xl mx-auto mt-4 px-4">
+      {% if messages %} {% for message in messages %}
+      <div
+        class="p-3 rounded-lg border {% if 'success' in message.tags %}bg-green-900/30 border-green-800 text-green-300{% elif 'error' in message.tags %}bg-red-900/30 border-red-800 text-red-300{% else %}bg-[#1a1a1a] border-[#2a2a2a] text-gray-300{% endif %} mb-3 text-sm"
+        role="alert"
+      >
+        {{ message }}
+      </div>
+      {% endfor %} {% endif %}
+    </div>
+
+    <div id="main-content">
+      {% block content %}{% endblock %}
+    </div>
+
+    <!-- Add Friend Modal -->
+    <div id="add-friend-modal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/80" onclick="closeAddFriendModal()"></div>
+      <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm border border-[#2a2a2a]">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-base font-semibold text-white">Add Friend</h3>
+            <button onclick="closeAddFriendModal()" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <form id="add-friend-form">
+            {% csrf_token %}
+            <div class="mb-4">
+              <input type="text" id="friend-username" placeholder="Username" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-gray-500 transition-colors placeholder-gray-600">
+              <p id="add-friend-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+              Send Request
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // PWA Install Prompt
+      let deferredPrompt;
+      const installBtn = document.getElementById('install-app-btn');
+      const installBtnMobile = document.getElementById('install-app-btn-mobile');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+        }
+        if (installBtnMobile) {
+          installBtnMobile.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+        }
+        if (installBtnMobile) {
+          installBtnMobile.classList.add('hidden');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              console.log('User accepted the install prompt');
+            }
+            deferredPrompt = null;
+            installBtn.classList.add('hidden');
+            if (installBtnMobile) {
+              installBtnMobile.classList.add('hidden');
+            }
+          }
+        });
+      }
+
+      if (installBtnMobile) {
+        installBtnMobile.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              console.log('User accepted the install prompt');
+            }
+            deferredPrompt = null;
+            installBtnMobile.classList.add('hidden');
+            if (installBtn) {
+              installBtn.classList.add('hidden');
+            }
+          }
+        });
+      }
+
+      // Register Service Worker for PWA - DISABLED TEMPORARILY DUE TO CACHING ISSUES
+      // if ('serviceWorker' in navigator) {
+      //   window.addEventListener('load', () => {
+      //     navigator.serviceWorker.register('/service-worker.js?v=3', { scope: '/' })
+      //       .then((registration) => {
+      //         console.log('Service Worker registered with scope:', registration.scope);
+      //       })
+      //       .catch((error) => {
+      //         console.log('Service Worker registration failed:', error);
+      //       });
+      //   });
+      // }
+
+      // Mobile menu toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // Page Transition Loading
+      const loader = document.getElementById('page-loader');
+      
+      // Highlight active bottom nav item and prevent click if already on page
+      function updateBottomNav() {
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.bottom-nav-item').forEach(item => {
+          const itemPath = item.getAttribute('data-path');
+          item.classList.remove('text-white', 'bg-[#1a1a1a]');
+
+          if (itemPath && currentPath === itemPath) {
+            item.classList.add('text-white', 'bg-[#1a1a1a]');
+          }
+        });
+      }
+      updateBottomNav();
+
+      window.addEventListener('load', () => {
+        setTimeout(() => loader.style.transform = 'translateY(100%)', 50);
+      });
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (link && link.href && !link.href.startsWith('#') && !link.href.includes('javascript') && !link.target) {
+          const currentItem = link.closest('.bottom-nav-item');
+          if (!currentItem) {
+            loader.style.transform = 'translateY(0)';
+          }
+        }
+      });
+
+      window.addEventListener('pageshow', () => {
+        loader.style.transform = 'translateY(100%)';
+        updateBottomNav();
+      });
+
+      // Friends Panel Functions
+      function openFriendsPanel() {
+        const panel = document.getElementById('friends-panel');
+        const content = document.getElementById('friends-panel-content');
+        panel.classList.remove('hidden');
+        // Trigger animation
+        setTimeout(() => {
+          content.classList.remove('translate-y-full');
+        }, 10);
+        loadFriendsData();
+      }
+
+      function closeFriendsPanel() {
+        const panel = document.getElementById('friends-panel');
+        const content = document.getElementById('friends-panel-content');
+        content.classList.add('translate-y-full');
+        setTimeout(() => {
+          panel.classList.add('hidden');
+        }, 300);
+      }
+
+      function toggleFriendMenu(button) {
+        const menu = button.nextElementSibling;
+        const isHidden = menu.classList.contains('hidden');
+        document.querySelectorAll('.friend-menu').forEach(m => m.classList.add('hidden'));
+        if (isHidden) {
+          menu.classList.remove('hidden');
+        } else {
+          menu.classList.add('hidden');
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.friend-menu') && !e.target.closest('button[onclick*="toggleFriendMenu"]')) {
+          document.querySelectorAll('.friend-menu').forEach(m => m.classList.add('hidden'));
+        }
+      });
+
+      {% if user.is_authenticated %}
+      // Friends functionality
+      let friendsData = { friends: [], pending_requests: [], sent_requests: [] };
+
+      async function loadFriendsData() {
+        try {
+          const response = await fetch('{% url "home:get_friends_data" %}');
+          friendsData = await response.json();
+          updateFriendsUI();
+        } catch (error) {
+          console.error('Error loading friends:', error);
+        }
+      }
+
+      function updateFriendsUI() {
+        const friendsList = document.getElementById('panel-friends-list');
+        const friendsRequestsList = document.getElementById('panel-friends-requests-list');
+        const friendsRequestsSection = document.getElementById('panel-friends-requests');
+        const friendsBadge = document.getElementById('friends-badge');
+        const friendsCount = document.getElementById('panel-friends-count');
+        const desktopFriendsList = document.getElementById('friends-list');
+        const desktopRequestsList = document.getElementById('friend-requests-list');
+        const desktopRequestsSection = document.getElementById('friend-requests-section');
+        const desktopBadge = document.getElementById('friend-request-badge');
+
+        const requestHTML = (req) => `
+          <div class="flex items-center justify-between bg-[#1a1a1a] rounded-lg p-2.5 mb-1.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-[#2a2a2a] flex items-center justify-center text-white text-xs font-medium overflow-hidden">
+                ${req.profile_picture ? `<img src="${req.profile_picture}" class="w-full h-full object-cover">` : req.from_avatar}
+              </div>
+              <span class="text-gray-200 text-sm">${req.from_username}</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="respondRequest(${req.id}, 'accept')" class="px-2.5 py-1 bg-green-600 hover:bg-green-500 text-white text-xs rounded-md">Accept</button>
+              <button onclick="respondRequest(${req.id}, 'decline')" class="px-2.5 py-1 text-red-400 hover:bg-[#1a1a1a] text-xs rounded-md">Decline</button>
+            </div>
+          </div>
+        `;
+
+        const friendHTML = (friend) => `
+          <div class="bg-[#1a1a1a] rounded-lg p-3 flex flex-col items-center gap-2 relative">
+            <div class="absolute top-2 left-2">
+              <button onclick="toggleFriendMenu(this)" class="p-1.5 rounded-lg hover:bg-[#222] transition-colors">
+                <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="5" r="1.5"/>
+                  <circle cx="12" cy="12" r="1.5"/>
+                  <circle cx="12" cy="19" r="1.5"/>
+                </svg>
+              </button>
+              <div class="friend-menu hidden absolute left-0 mt-1 w-28 bg-[#141414] rounded-lg border border-[#2a2a2a] z-50">
+                <button onclick="removeFriend(${friend.id})" class="block w-full text-left px-3 py-2 text-red-400 hover:bg-[#1a1a1a] rounded-lg text-xs transition-colors">Unfriend</button>
+              </div>
+            </div>
+            <a href="/friend/${friend.id}/" class="flex flex-col items-center gap-2 hover:bg-[#222] -m-2 p-2 rounded-lg transition-colors w-full mt-4">
+              <div class="w-14 h-14 rounded-full bg-[#2a2a2a] flex items-center justify-center text-white text-base font-medium overflow-hidden">
+                ${friend.profile_picture ? `<img src="${friend.profile_picture}" class="w-full h-full object-cover">` : friend.avatar}
+              </div>
+              <span class="text-gray-200 text-sm">${friend.username}</span>
+            </a>
+            <a href="/friend/${friend.id}/" class="w-full text-center py-1.5 bg-[#222] hover:bg-[#2a2a2a] rounded-md text-xs text-gray-400 transition-colors">View Profile</a>
+          </div>
+        `;
+
+        // Update badge
+        if (friendsData.pending_requests.length > 0) {
+          friendsBadge.classList.remove('hidden');
+          friendsBadge.textContent = friendsData.pending_requests.length;
+          desktopBadge.classList.remove('hidden');
+          desktopBadge.textContent = friendsData.pending_requests.length;
+        } else {
+          friendsBadge.classList.add('hidden');
+          desktopBadge.classList.add('hidden');
+        }
+
+        // Update friends count
+        friendsCount.textContent = friendsData.friends.length;
+
+        // Update desktop dropdown friend requests
+        if (friendsData.pending_requests.length > 0) {
+          desktopRequestsSection.classList.remove('hidden');
+          desktopRequestsList.innerHTML = friendsData.pending_requests.map(requestHTML).join('');
+        } else {
+          desktopRequestsSection.classList.add('hidden');
+        }
+
+        // Update panel friend requests
+        if (friendsData.pending_requests.length > 0) {
+          friendsRequestsSection.classList.remove('hidden');
+          friendsRequestsList.innerHTML = friendsData.pending_requests.map(requestHTML).join('');
+        } else {
+          friendsRequestsSection.classList.add('hidden');
+        }
+
+        // Update desktop dropdown friends list
+        if (friendsData.friends.length > 0) {
+          desktopFriendsList.innerHTML = friendsData.friends.map(friendHTML).join('');
+        } else {
+          desktopFriendsList.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">No friends yet</p>';
+        }
+
+        // Update panel friends list
+        if (friendsData.friends.length > 0) {
+          friendsList.innerHTML = friendsData.friends.map(friendHTML).join('');
+        } else {
+          friendsList.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">No friends yet</p>';
+        }
+      }
+
+      async function respondRequest(requestId, action) {
+        try {
+          const response = await fetch('{% url "home:respond_friend_request" %}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ request_id: requestId, action: action })
+          });
+          const data = await response.json();
+          if (data.success) {
+            loadFriendsData();
+          }
+        } catch (error) {
+          console.error('Error responding to request:', error);
+        }
+      }
+
+      async function removeFriend(friendId) {
+        if (!confirm('Remove this friend?')) return;
+        try {
+          const response = await fetch('{% url "home:remove_friend" %}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ friend_id: friendId })
+          });
+          const data = await response.json();
+          if (data.success) {
+            loadFriendsData();
+          }
+        } catch (error) {
+          console.error('Error removing friend:', error);
+        }
+      }
+
+      function openAddFriendModal() {
+        document.getElementById('add-friend-modal').classList.remove('hidden');
+        document.getElementById('friend-username').value = '';
+        document.getElementById('add-friend-error').classList.add('hidden');
+      }
+
+      function closeAddFriendModal() {
+        document.getElementById('add-friend-modal').classList.add('hidden');
+      }
+
+      // Update openAddFriendModal to work from friends panel
+      window.openAddFriendModal = function() {
+        document.getElementById('add-friend-modal').classList.remove('hidden');
+        document.getElementById('friend-username').value = '';
+        document.getElementById('add-friend-error').classList.add('hidden');
+      };
+
+      document.getElementById('add-friend-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('friend-username').value.trim();
+        const errorEl = document.getElementById('add-friend-error');
+        
+        if (!username) {
+          errorEl.textContent = 'Please enter a username';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const response = await fetch('{% url "home:send_friend_request" %}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ username: username })
+          });
+          const data = await response.json();
+          
+          if (data.success) {
+            closeAddFriendModal();
+            loadFriendsData();
+          } else {
+            errorEl.textContent = data.error;
+            errorEl.classList.remove('hidden');
+          }
+        } catch (error) {
+          console.error('Error sending friend request:', error);
+          errorEl.textContent = 'An error occurred';
+          errorEl.classList.remove('hidden');
+        }
+      });
+
+      // Load friends data on page load
+      loadFriendsData();
+      {% endif %}
+    </script>
+
+  </body>
+</html>

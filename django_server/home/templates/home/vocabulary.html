@@ -1,0 +1,295 @@
+{% extends 'base.html' %} {% block content %}
+
+<!-- Navigation Buttons - Outside main container to avoid any z-index issues -->
+<div class="max-w-7xl mx-auto pt-4 px-4">
+  <div class="flex justify-center mb-6 space-x-2">
+    <button
+      id="sections-view-btn"
+      class="bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-4 py-2.5 rounded-lg font-medium text-white text-sm flex items-center justify-center transition-colors"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1zM2 15a1 1 0 011-1h14a1 1 0 110 2H3a1 1 0 01-1-1z"/>
+      </svg>
+      Sections
+    </button>
+    <button
+      id="words-view-btn"
+      class="bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-4 py-2.5 rounded-lg font-medium text-white text-sm flex items-center justify-center transition-colors"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+      </svg>
+      Words
+    </button>
+    <button
+      id="add-section-btn"
+      class="bg-white text-black hover:bg-gray-200 px-4 py-2.5 rounded-lg font-medium text-sm flex items-center justify-center transition-colors"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+      </svg>
+      Add Section
+    </button>
+  </div>
+</div>
+
+<!-- Main Container -->
+<div class="max-w-7xl mx-auto p-4 md:p-8">
+
+  <!-- Sections View -->
+  <div id="sections-view" class="relative">
+    <!-- Sections Grid -->
+    <div class="bg-[#111] rounded-xl p-4 sm:p-6 md:p-8 border border-[#1a1a1a]">
+      <h2 class="text-lg font-semibold text-white mb-5">
+      
+      <!-- Daily Sections -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">Daily Sections</h3>
+        <div id="daily-sections-list" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        </div>
+      </div>
+      
+      <!-- Regular Sections -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">Regular Sections</h3>
+        <div id="regular-sections-list" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        </div>
+      </div>
+      
+      <!-- Shared Sections -->
+      <div>
+        <h3 class="text-sm font-medium text-gray-500 mb-3">Shared with Me</h3>
+        <div id="shared-sections-list" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        </div>
+        <p id="no-shared-sections" class="text-gray-600 text-sm text-center py-4 hidden">No shared sections</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Words View -->
+  <div id="words-view" class="hidden relative">
+    <div class="flex flex-col gap-4 mb-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 id="current-section-title" class="text-lg font-semibold text-white">All Words</h2>
+          <p class="text-gray-500 text-xs mt-0.5">Manage and review your saved words</p>
+          <span id="learned-count-display" class="hidden text-green-400 text-xs font-medium"></span>
+        </div>
+        <button id="add-word-btn" class="bg-white text-black hover:bg-gray-200 px-4 py-2 rounded-lg font-medium text-sm flex items-center justify-center transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+          </svg>
+          Add Word
+        </button>
+      </div>
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <button id="back-to-sections" class="text-gray-400 hover:text-white text-sm flex items-center transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+          </svg>
+          Back
+        </button>
+        <div class="flex items-center gap-2 w-full max-w-xs">
+          <div class="relative flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search words..." class="w-full pl-9 pr-4 py-2 bg-[#111] border border-[#2a2a2a] rounded-lg text-gray-200 text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600"/>
+          </div>
+          <a id="section-test-btn" href="{% url 'home:vocabulary_quiz' %}" class="bg-[#1a1a1a] border border-[#2a2a2a] px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-[#222] transition-colors flex items-center gap-1.5">
+            <span>Test</span>
+          </a>
+        </div>
+      </div>
+      <div id="friends-progress-container" class="hidden pt-3 border-t border-[#1a1a1a]">
+        <p class="text-gray-600 text-xs mb-2">View friends' progress:</p>
+        <div id="friends-progress-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div class="bg-[#111] rounded-xl p-4 sm:p-5 border border-[#1a1a1a]">
+      <div id="words-list" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-[50vh] sm:max-h-[400px] overflow-y-auto -webkit-overflow-scrolling-touch">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Section Modal -->
+<div id="create-section-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80">
+  <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm m-4 border border-[#2a2a2a]">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-base font-semibold text-white">Create Section</h3>
+      <button id="close-create-section-modal-btn" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form id="create-section-form" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <input type="text" id="section-name-input" name="name" required placeholder="Section name" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600"/>
+      </div>
+      <div>
+        <input type="text" id="section-description-input" name="description" placeholder="Description (optional)" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600"/>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" id="daily-section-checkbox" name="is_daily" class="w-4 h-4 rounded border-[#2a2a2a] bg-[#0f0f0f]"/>
+        <label for="daily-section-checkbox" class="text-sm text-gray-400">Daily section</label>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">Create</button>
+        <button type="button" id="cancel-create-section-btn" class="flex-1 py-2.5 bg-[#1a1a1a] text-white text-sm font-medium rounded-lg hover:bg-[#222] transition-colors">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Word Modal -->
+<div id="add-word-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80">
+  <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm m-4 border border-[#2a2a2a]">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-base font-semibold text-white">Add Word</h3>
+      <button id="close-add-word-modal-btn" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form id="add-word-form" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <select id="section-select" name="section" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-gray-400 text-sm focus:outline-none focus:border-[#444] transition-colors">
+          <option value="">Select section</option>
+        </select>
+      </div>
+      <div>
+        <input type="text" id="word-input" name="word" required placeholder="Word" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600"/>
+      </div>
+      <div>
+        <input type="text" id="translation-input" name="translation" placeholder="Translation (optional)" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600"/>
+      </div>
+      <div>
+        <textarea id="meaning-input" name="meaning" rows="2" required placeholder="Meaning" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600 resize-none"></textarea>
+      </div>
+      <div>
+        <textarea id="example-input" name="example" rows="2" placeholder="Example sentence (optional)" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600 resize-none"></textarea>
+      </div>
+      <div>
+        <textarea id="when-to-use-input" name="when_to_use" rows="2" placeholder="When to use (optional)" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors placeholder-gray-600 resize-none"></textarea>
+      </div>
+      <div id="loading" class="hidden text-center text-gray-500 text-sm py-2">Saving...</div>
+      <div class="flex gap-2 pt-1">
+        <button type="submit" class="flex-1 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">Save</button>
+        <button type="button" id="cancel-add-word-btn" class="flex-1 py-2.5 bg-[#1a1a1a] text-white text-sm font-medium rounded-lg hover:bg-[#222] transition-colors">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Section Modal -->
+<div id="edit-section-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80">
+  <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm m-4 border border-[#2a2a2a]">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-base font-semibold text-white">Edit Section</h3>
+      <button id="close-edit-modal-btn" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <form id="edit-section-form" class="space-y-3">
+      <div>
+        <input type="text" id="edit-section-name" required placeholder="Section name" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors"/>
+      </div>
+      <div>
+        <input type="text" id="edit-section-description" placeholder="Description" class="w-full px-4 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm focus:outline-none focus:border-[#444] transition-colors"/>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" id="edit-daily-section-checkbox" name="is_daily" class="w-4 h-4 rounded border-[#2a2a2a] bg-[#0f0f0f]"/>
+        <label for="edit-daily-section-checkbox" class="text-sm text-gray-400">Daily section</label>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">Save</button>
+        <button type="button" id="cancel-edit-btn" class="flex-1 py-2.5 bg-[#1a1a1a] text-white text-sm font-medium rounded-lg hover:bg-[#222] transition-colors">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Word Details Modal -->
+<div id="meaning-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80">
+  <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm m-4 border border-[#2a2a2a]">
+    <div class="flex justify-between items-start mb-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-2">
+          <h3 id="modal-word" class="text-base font-semibold text-white"></h3>
+          <button id="pronounce-btn" class="text-gray-500 hover:text-white p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors" title="Pronounce word">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+        </div>
+        <p id="modal-translation" class="text-gray-400 text-xs mt-1"></p>
+      </div>
+      <button id="close-modal-btn" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <p class="text-xs text-gray-500 mb-1">Translation</p>
+        <p id="modal-translation-detail" class="text-sm text-gray-300 bg-[#0f0f0f] rounded-lg p-2.5 max-h-16 overflow-y-auto"></p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 mb-1">Meaning</p>
+        <p id="modal-meaning" class="text-sm text-gray-300 bg-[#0f0f0f] rounded-lg p-2.5 max-h-24 overflow-y-auto"></p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 mb-1">When to Use</p>
+        <p id="modal-when-to-use" class="text-sm text-gray-300 bg-[#0f0f0f] rounded-lg p-2.5 max-h-20 overflow-y-auto"></p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500 mb-1">Examples</p>
+        <div id="modal-examples" class="space-y-1.5 bg-[#0f0f0f] rounded-lg p-2.5 max-h-24 overflow-y-auto"></div>
+      </div>
+      <div id="modal-section">
+        <span class="inline-block bg-[#1a1a1a] text-gray-400 px-2.5 py-1 rounded-md text-xs"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share Section Modal -->
+<div id="share-section-modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/80" id="share-modal-backdrop"></div>
+  <div class="absolute inset-0 flex items-center justify-center p-4">
+    <div class="bg-[#141414] rounded-xl p-5 w-full max-w-sm border border-[#2a2a2a]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="share-section-title" class="text-base font-semibold text-white">Share Section</h3>
+        <button id="close-share-modal-btn" class="text-gray-500 hover:text-gray-300 p-1 rounded-lg hover:bg-[#1a1a1a] transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <input type="hidden" id="share-section-id">
+      <div id="share-friends-list" class="space-y-1.5 max-h-64 overflow-y-auto">
+        <p class="text-gray-600 text-sm text-center py-4">Loading friends...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Message Box Container -->
+<div id="message-box" class="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-lg text-center text-sm font-medium transition-all duration-200 opacity-0 hidden max-w-xs"></div>
+
+<input type="hidden" id="current-username" value="{{ user.username }}">
+{% if initial_section_id %}<input type="hidden" id="initial-section-id" value="{{ initial_section_id }}">{% endif %}
+
+{% load static %}
+<script src="{% static 'js/vocabulary.js' %}"></script>
+
+{% endblock %}

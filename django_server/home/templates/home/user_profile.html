@@ -1,0 +1,329 @@
+{% extends 'base.html' %} {% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>User Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      
+      body {
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        background: #0a0a0a;
+        -webkit-text-size-adjust: 100%;
+      }
+      .glass-effect {
+        background: #111;
+        border: 1px solid #1a1a1a;
+      }
+      .gradient-text {
+        color: #fff;
+      }
+        -webkit-txt-fill-color: transparent;
+        background-clip: text;
+      }
+      .avatar-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .stat-card {
+        background: rgba(20, 30, 45, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.2s ease;
+      }
+      .stat-card:hover {
+        border-color: rgba(0, 122, 255, 0.3);
+        box-shadow: 0 4px 20px rgba(0, 122, 255, 0.15);
+      }
+      .btn-primary {
+        background: linear-gradient(90deg, #007AFF 0%, #0051D5 100%);
+        color: white;
+        font-weight: 500;
+        transition: all 0.2s ease;
+      }
+      .btn-primary:hover {
+        box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+      }
+      .edit-btn {
+        background: rgba(20, 30, 45, 0.95);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .edit-btn:hover {
+        border-color: #007AFF;
+        background: rgba(0, 122, 255, 0.1);
+      }
+      .modal-overlay {
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+      }
+      .modal-content {
+        background: rgba(26, 35, 50, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      
+      @media (max-width: 640px) {
+        .glass-effect {
+          background: rgba(15, 15, 25, 0.96);
+          backdrop-filter: blur(20px);
+        }
+      }
+    </style>
+  </head>
+  <body class="text-gray-300 flex flex-col items-center justify-start p-4 sm:p-8 min-h-screen">
+    <!-- Edit Profile Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden">
+      <div class="modal-overlay absolute inset-0" onclick="closeModal()"></div>
+      <div class="relative flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-200">Edit Profile Picture</h2>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-200 p-2 rounded-full hover:bg-gray-700/50">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          
+          <form id="edit-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="flex flex-col items-center mb-6">
+              <div class="relative mb-4">
+                <div id="preview-container" class="w-32 h-32 rounded-full overflow-hidden bg-gray-700 flex items-center justify-center">
+                  {% if profile.picture and profile.picture.url %}
+                    <img id="current-picture" src="{{ profile.picture.url }}" alt="Profile" class="w-full h-full object-cover">
+                  {% else %}
+                    <div id="current-avatar" class="w-full h-full avatar-gradient flex items-center justify-center text-white text-4xl font-bold">
+                      {{ profile_user.username|slice:":1"|upper }}
+                    </div>
+                  {% endif %}
+                </div>
+                <label for="picture-input" class="edit-btn absolute bottom-0 right-0 bg-blue-600 hover:bg-blue-700 text-white">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </label>
+              </div>
+              <input type="file" id="picture-input" name="picture" accept="image/*" class="hidden" onchange="previewImage(this)">
+              <p class="text-gray-400 text-sm text-center">Click the camera icon to upload a new picture</p>
+            </div>
+            
+            <div class="flex gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700/50 transition-all">
+                Cancel
+              </button>
+              <button type="submit" class="btn-primary flex-1 px-4 py-3 rounded-xl font-medium transition-all">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl mt-4 sm:mt-8">
+      <!-- Profile Header -->
+      <div class="glass-effect rounded-2xl shadow-2xl p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <!-- Avatar -->
+          <div class="relative">
+            <div id="profile-avatar" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden flex items-center justify-center text-white text-4xl sm:text-5xl font-bold shadow-xl {% if profile.picture and profile.picture.url %}hidden{% else %}avatar-gradient{% endif %}">
+              {{ profile_user.username|slice:":1"|upper }}
+            </div>
+            {% if profile.picture and profile.picture.url %}
+              <img id="profile-picture" src="{{ profile.picture.url }}" alt="Profile" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover shadow-xl">
+            {% endif %}
+          </div>
+          
+          <!-- Profile Info -->
+          <div class="flex-1 text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 mb-3">
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-100">
+                {{ profile_user.username }}
+              </h1>
+              <button onclick="openModal()" class="edit-btn bg-blue-600 hover:bg-blue-700 text-white">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-gray-400 text-sm">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Joined {{ date_joined }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <span>{{ profile_user.email }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 mb-6">
+        <!-- Total Words -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-blue-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_words }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Total Words</p>
+        </div>
+
+        <!-- Learned Words -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-green-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ learned_words }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Learned</p>
+        </div>
+
+        <!-- Total Sections -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-purple-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_sections }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Sections</p>
+        </div>
+
+        <!-- Total Quizzes -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-yellow-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_quizzes }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Quizzes</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const editModal = document.getElementById('edit-modal');
+      const editForm = document.getElementById('edit-form');
+      const pictureInput = document.getElementById('picture-input');
+      const previewContainer = document.getElementById('preview-container');
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+      function openModal() {
+        editModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        editModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        pictureInput.value = '';
+        resetPreview();
+      }
+
+      function previewImage(input) {
+        if (input.files && input.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            let img = previewContainer.querySelector('img');
+            if (!img) {
+              const defaultAvatar = previewContainer.querySelector('.avatar-gradient');
+              if (defaultAvatar) defaultAvatar.remove();
+              img = document.createElement('img');
+              img.id = 'current-picture';
+              img.className = 'w-full h-full object-cover';
+              previewContainer.appendChild(img);
+            }
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(input.files[0]);
+        }
+      }
+
+      function resetPreview() {
+        const currentPicture = document.getElementById('current-picture');
+        const currentAvatar = document.getElementById('current-avatar');
+        if (currentPicture) {
+          currentPicture.src = '{{ profile.picture.url|default:"" }}';
+        }
+      }
+
+      editForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData();
+        const pictureFile = pictureInput.files[0];
+        
+        if (!pictureFile) {
+          closeModal();
+          return;
+        }
+        
+        formData.append('picture', pictureFile);
+
+        try {
+          const response = await fetch('{% url "home:edit_profile" %}', {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrfToken
+            },
+            body: formData
+          });
+
+          const data = await response.json();
+          
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          alert('An error occurred while updating your profile.');
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !editModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+    </script>
+  </body>
+</html>
+
+{% endblock %}

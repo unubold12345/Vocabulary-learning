@@ -1,0 +1,143 @@
+{% extends 'base.html' %} {% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>{{ profile_user.username }}'s Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      
+      body {
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        background: #0a0a0a;
+        -webkit-text-size-adjust: 100%;
+      }
+      .glass-effect {
+        background: #111;
+        border: 1px solid #1a1a1a;
+      }
+      .gradient-text {
+        color: #fff;
+      }
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .avatar-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .stat-card {
+        background: rgba(20, 30, 45, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.2s ease;
+      }
+      .stat-card:hover {
+        border-color: rgba(0, 122, 255, 0.3);
+        box-shadow: 0 4px 20px rgba(0, 122, 255, 0.15);
+      }
+      
+      @media (max-width: 640px) {
+        .glass-effect {
+          background: rgba(15, 15, 25, 0.96);
+          backdrop-filter: blur(20px);
+        }
+      }
+    </style>
+  </head>
+  <body class="text-gray-300 flex flex-col items-center justify-start p-4 sm:p-8 min-h-screen">
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl mt-4 sm:mt-8">
+      <!-- Profile Header -->
+      <div class="glass-effect rounded-2xl shadow-2xl p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <!-- Avatar -->
+          <div class="avatar-gradient w-24 h-24 sm:w-32 sm:h-32 rounded-full flex items-center justify-center text-white text-4xl sm:text-5xl font-bold shadow-xl overflow-hidden">
+            {% if profile.picture and profile.picture.url %}
+              <img src="{{ profile.picture.url }}" alt="Profile" class="w-full h-full object-cover">
+            {% else %}
+              {{ profile_user.username|slice:":1"|upper }}
+            {% endif %}
+          </div>
+          
+          <!-- Profile Info -->
+          <div class="flex-1 text-center sm:text-left">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-100 mb-2">
+              {{ profile_user.username }}
+            </h1>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-gray-400 text-sm">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Joined {{ date_joined }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 mb-6">
+        <!-- Total Words -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-blue-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_words }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Total Words</p>
+        </div>
+
+        <!-- Learned Words -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-green-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ learned_words }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Learned</p>
+        </div>
+
+        <!-- Total Sections -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-purple-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_sections }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Sections</p>
+        </div>
+
+        <!-- Total Quizzes -->
+        <div class="stat-card text-center">
+          <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-yellow-600/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <p class="text-2xl sm:text-3xl font-bold text-gray-100 mb-1">{{ total_quizzes }}</p>
+          <p class="text-gray-400 text-xs sm:text-sm">Quizzes</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+{% endblock %}

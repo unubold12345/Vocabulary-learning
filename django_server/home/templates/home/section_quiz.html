@@ -1,0 +1,673 @@
+{% extends 'base.html' %} {% block content %}
+
+<div class="w-full sm:max-w-2xl sm:mx-auto p-4">
+  <a href="{% url 'home:section_words' section_id %}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-white transition-colors mb-4">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to {{ section_name }}
+  </a>
+
+  <h1 id="section-quiz-title" class="text-xl font-semibold text-white mb-4">{{ section_name }} Quiz</h1>
+
+  <!-- Quiz Setup -->
+  <div id="quiz-setup" class="bg-[#111] border border-[#1a1a1a] rounded-lg p-5 mb-4">
+    <h2 class="text-base font-medium text-gray-200 mb-4">Quiz Type</h2>
+
+    <div class="grid grid-cols-2 gap-2 mb-5">
+      <button id="quiz-type-translation-to-word" class="quiz-type-btn bg-[#1a1a1a] border border-[#2a2a2a] text-gray-300 p-3 rounded-lg text-sm cursor-pointer" data-type="translation-to-word">
+        Translation → Word
+      </button>
+      <button id="quiz-type-word-to-translation" class="quiz-type-btn selected bg-white border-white text-black p-3 rounded-lg text-sm cursor-pointer" data-type="word-to-translation">
+        Word → Translation
+      </button>
+    </div>
+
+    <div class="text-sm text-gray-400 mb-4">
+      <span>Total words: <span id="section-word-count" class="font-semibold text-gray-200">0</span></span>
+    </div>
+
+    <button id="start-quiz-btn" class="w-full py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Area -->
+  <div id="quiz-area" class="hidden">
+    <div class="flex items-center justify-between mb-3">
+      <button id="back-to-setup-btn" class="text-xs text-gray-500 hover:text-white transition-colors cursor-pointer">← Back</button>
+      <span id="progress-text" class="text-xs text-gray-500">Question 1/10</span>
+      <span id="score-text" class="text-xs text-gray-500">0/0</span>
+    </div>
+    <div class="h-1 bg-[#1a1a1a] rounded-full mb-4">
+      <div id="progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <div id="quiz-card" class="bg-[#111] border border-[#1a1a1a] rounded-lg p-5">
+      <p id="quiz-prompt" class="text-gray-300 text-center font-medium mb-4 text-sm"></p>
+
+      <div id="question-content" class="bg-[#0f0f0f] rounded-lg p-4 mb-4">
+        <p id="question-text" class="text-white text-lg font-medium text-center"></p>
+      </div>
+
+      <div id="options-container" class="space-y-2"></div>
+
+      <div id="feedback-message" class="mt-4 text-center font-medium hidden"></div>
+
+      <button id="next-word-btn" class="hidden w-full mt-4 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">Next</button>
+    </div>
+  </div>
+
+  <!-- Quiz Results -->
+  <div id="quiz-results" class="hidden">
+    <div class="bg-[#111] border border-[#1a1a1a] rounded-lg p-5 text-center">
+      <h2 class="text-lg font-semibold text-white mb-2">Quiz Complete!</h2>
+      <p id="final-score" class="text-2xl font-bold text-white mb-2"></p>
+      <p id="performance-message" class="text-sm text-gray-400 mb-4"></p>
+      
+      <div class="flex gap-2">
+        <button id="restart-quiz-btn" class="flex-1 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">Try Again</button>
+        <a href="/" class="flex-1 py-3 bg-[#1a1a1a] border border-[#2a2a2a] text-white font-medium rounded-lg hover:bg-[#222] transition-colors flex items-center justify-center">Back</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Words Message -->
+  <div id="no-words-message" class="hidden text-center p-5 bg-[#111] border border-[#1a1a1a] rounded-lg">
+    <p class="text-gray-300 mb-4">No words in this section!</p>
+    <a href="/" class="py-3 px-6 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors inline-block">Back to Vocabulary</a>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div id="loading" class="text-center text-gray-500 hidden py-8">
+    <svg class="animate-spin h-8 w-8 text-blue-500 inline-block">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+    </svg>
+    <span class="text-gray-400 ml-3">Loading...</span>
+  </div>
+
+  <!-- Quiz History -->
+  <div id="quiz-history-section" class="mt-6">
+    <h2 class="text-base font-semibold text-gray-200 mb-4">Quiz History</h2>
+    
+    {% if friends_quiz_data %}
+    <div class="mb-4 pb-4 border-b border-[#1a1a1a]">
+      <div class="flex flex-wrap gap-2">
+        <button class="friend-quiz-toggle-btn px-3 py-1.5 bg-green-600 text-white rounded-full text-xs font-medium cursor-pointer" data-friend="me">Me</button>
+        {% for friend in friends_quiz_data %}
+        <button class="friend-quiz-toggle-btn px-3 py-1.5 bg-purple-600/30 hover:bg-purple-600/50 text-purple-300 rounded-full text-xs font-medium cursor-pointer" data-friend="{{ friend.username }}">{{ friend.username }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    
+    <!-- User Quiz History -->
+    <div id="quiz-section-me" class="friend-quiz-content">
+      <!-- Translation to Word -->
+      <div class="mb-6">
+        <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+          Translation → Word
+        </h3>
+        <div class="space-y-2">
+          {% if user_translation_to_word_results %}
+            {% for result in user_translation_to_word_results|slice:":5" %}
+            <div class="result-card bg-[#111] border border-[#1a1a1a] rounded-lg p-3 cursor-pointer" data-result-id="{{ result.id }}" data-answers='{{ result.answers_json|safe }}' data-quiz-type="translation-to-word">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-500 text-xs">{{ result.created_at }}</span>
+                <div class="text-right">
+                  <span class="text-lg font-bold text-white">{{ result.percentage }}%</span>
+                  <span class="text-gray-500 text-xs ml-1">({{ result.correct_answers }}/{{ result.total_questions }})</span>
+                </div>
+              </div>
+              <div class="result-details hidden mt-3 pt-3 border-t border-[#1a1a1a]">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <h4 class="text-green-400 font-medium mb-1">Correct ({{ result.correct_answers }})</h4>
+                    <div id="correct-me-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                  </div>
+                  <div>
+                    <h4 class="text-red-400 font-medium mb-1">Incorrect ({{ result.incorrect_count }})</h4>
+                    <div id="incorrect-me-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-gray-500 text-xs text-center py-3">No quiz history yet.</p>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Word to Translation -->
+      <div>
+        <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+          Word → Translation
+        </h3>
+        <div class="space-y-2">
+          {% if user_word_to_translation_results %}
+            {% for result in user_word_to_translation_results|slice:":5" %}
+            <div class="result-card bg-[#111] border border-[#1a1a1a] rounded-lg p-3 cursor-pointer" data-result-id="{{ result.id }}" data-answers='{{ result.answers_json|safe }}' data-quiz-type="word-to-translation">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-500 text-xs">{{ result.created_at }}</span>
+                <div class="text-right">
+                  <span class="text-lg font-bold text-white">{{ result.percentage }}%</span>
+                  <span class="text-gray-500 text-xs ml-1">({{ result.correct_answers }}/{{ result.total_questions }})</span>
+                </div>
+              </div>
+              <div class="result-details hidden mt-3 pt-3 border-t border-[#1a1a1a]">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <h4 class="text-green-400 font-medium mb-1">Correct ({{ result.correct_answers }})</h4>
+                    <div id="correct-wtt-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                  </div>
+                  <div>
+                    <h4 class="text-red-400 font-medium mb-1">Incorrect ({{ result.incorrect_count }})</h4>
+                    <div id="incorrect-wtt-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-gray-500 text-xs text-center py-3">No quiz history yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    {% for friend in friends_quiz_data %}
+    <div id="quiz-section-{{ friend.username }}" class="friend-quiz-content hidden">
+      <p class="text-gray-400 text-sm mb-4">{{ friend.username }}'s quiz results:</p>
+      
+      <!-- Translation to Word -->
+      {% if friend.translation_to_word %}
+      <div class="mb-4">
+        <h3 class="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2">
+          <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+          Translation → Word
+        </h3>
+        <div class="space-y-2">
+          {% for result in friend.translation_to_word|slice:":5" %}
+          <div class="result-card bg-[#111] border border-[#1a1a1a] rounded-lg p-3 opacity-80 cursor-pointer" data-result-id="{{ friend.username }}-{{ result.id }}" data-answers='{{ result.answers_json|safe }}' data-quiz-type="translation-to-word">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500 text-xs">{{ result.created_at }}</span>
+              <span class="text-lg font-bold text-purple-400">{{ result.percentage }}%</span>
+            </div>
+            <div class="result-details hidden mt-3 pt-3 border-t border-[#1a1a1a]">
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <h4 class="text-green-400 font-medium mb-1">Correct</h4>
+                  <div id="correct-{{ friend.username }}-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                </div>
+                <div>
+                  <h4 class="text-red-400 font-medium mb-1">Incorrect</h4>
+                  <div id="incorrect-{{ friend.username }}-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      
+      <!-- Word to Translation -->
+      {% if friend.word_to_translation %}
+      <div>
+        <h3 class="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2">
+          <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+          Word → Translation
+        </h3>
+        <div class="space-y-2">
+          {% for result in friend.word_to_translation|slice:":5" %}
+          <div class="result-card bg-[#111] border border-[#1a1a1a] rounded-lg p-3 opacity-80 cursor-pointer" data-result-id="{{ friend.username }}-{{ result.id }}" data-answers='{{ result.answers_json|safe }}' data-quiz-type="word-to-translation">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500 text-xs">{{ result.created_at }}</span>
+              <span class="text-lg font-bold text-purple-400">{{ result.percentage }}%</span>
+            </div>
+            <div class="result-details hidden mt-3 pt-3 border-t border-[#1a1a1a]">
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <h4 class="text-green-400 font-medium mb-1">Correct</h4>
+                  <div id="correct-{{ friend.username }}-wtt-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                </div>
+                <div>
+                  <h4 class="text-red-400 font-medium mb-1">Incorrect</h4>
+                  <div id="incorrect-{{ friend.username }}-wtt-{{ result.id }}" class="text-gray-400 space-y-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const sectionId = {{ section_id }};
+    
+    const quizSetup = document.getElementById("quiz-setup");
+    const quizArea = document.getElementById("quiz-area");
+    const quizCard = document.getElementById("quiz-card");
+    const quizResults = document.getElementById("quiz-results");
+    const sectionWordCount = document.getElementById("section-word-count");
+    const startQuizBtn = document.getElementById("start-quiz-btn");
+    const backToSetupBtn = document.getElementById("back-to-setup-btn");
+    const quizPrompt = document.getElementById("quiz-prompt");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackMessage = document.getElementById("feedback-message");
+    const nextWordBtn = document.getElementById("next-word-btn");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const scoreText = document.getElementById("score-text");
+    const finalScore = document.getElementById("final-score");
+    const performanceMessage = document.getElementById("performance-message");
+    const restartQuizBtn = document.getElementById("restart-quiz-btn");
+    const loadingIndicator = document.getElementById("loading");
+    const noWordsMessage = document.getElementById("no-words-message");
+    const sectionQuizTitle = document.getElementById("section-quiz-title");
+    
+    const quizTypeTranslationToWord = document.getElementById("quiz-type-translation-to-word");
+    const quizTypeWordToTranslation = document.getElementById("quiz-type-word-to-translation");
+
+    let allWords = [];
+    let quizWords = [];
+    let currentWordIndex = 0;
+    let correctAnswers = 0;
+    let totalQuestions = 0;
+    let answerSelected = false;
+    let currentQuizType = "word-to-translation";
+    let sectionName = "";
+    let quizAnswers = [];
+    let quizInProgress = false;
+
+    loadSectionInfo();
+
+    // Warning modal for quiz abandonment
+    const abandonQuizModal = document.createElement('div');
+    abandonQuizModal.id = 'abandon-quiz-modal';
+    abandonQuizModal.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden';
+    abandonQuizModal.innerHTML = `
+      <div class="bg-[#141414] border border-[#2a2a2a] rounded-xl p-6 max-w-sm mx-4">
+        <h3 class="text-lg font-semibold text-white mb-3">Leave Quiz?</h3>
+        <p class="text-gray-400 text-sm mb-5">Your progress will be lost if you leave now. Are you sure you want to exit?</p>
+        <div class="flex gap-3">
+          <button id="stay-in-quiz" class="flex-1 py-2.5 bg-white text-black text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            Continue Quiz
+          </button>
+          <button id="leave-quiz" class="flex-1 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+            Leave
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(abandonQuizModal);
+
+    // Handle stay/leave buttons
+    document.getElementById('stay-in-quiz').addEventListener('click', () => {
+      abandonQuizModal.classList.add('hidden');
+    });
+
+    document.getElementById('leave-quiz').addEventListener('click', () => {
+      abandonQuizModal.classList.add('hidden');
+      quizInProgress = false;
+      quizArea.classList.add('hidden');
+      quizSetup.classList.remove('hidden');
+    });
+
+    // Browser beforeunload warning
+    window.addEventListener('beforeunload', (e) => {
+      if (quizInProgress) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    quizTypeTranslationToWord.addEventListener("click", () => setQuizType("translation-to-word"));
+    quizTypeWordToTranslation.addEventListener("click", () => setQuizType("word-to-translation"));
+
+    function setQuizType(type) {
+      currentQuizType = type;
+      quizTypeTranslationToWord.classList.remove("selected", "bg-white", "border-white", "text-black");
+      quizTypeTranslationToWord.classList.add("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+      
+      quizTypeWordToTranslation.classList.remove("selected", "bg-white", "border-white", "text-black");
+      quizTypeWordToTranslation.classList.add("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+      
+      if (type === "translation-to-word") {
+        quizTypeTranslationToWord.classList.remove("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+        quizTypeTranslationToWord.classList.add("selected", "bg-white", "border-white", "text-black");
+      } else {
+        quizTypeWordToTranslation.classList.remove("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+        quizTypeWordToTranslation.classList.add("selected", "bg-white", "border-white", "text-black");
+      }
+    }
+
+    async function loadSectionInfo() {
+      try {
+        const response = await fetch("/get-sections/");
+        const data = await response.json();
+        
+        const section = data.sections.find(s => s.id === sectionId);
+        if (section) {
+          sectionName = section.name;
+          sectionQuizTitle.textContent = `${section.name} Quiz`;
+          sectionWordCount.textContent = section.word_count;
+          
+          if (section.word_count === 0) {
+            startQuizBtn.disabled = true;
+            startQuizBtn.classList.add("opacity-50", "cursor-not-allowed");
+          }
+        }
+      } catch (error) {
+        console.error("Error loading section info:", error);
+      }
+    }
+
+    startQuizBtn.addEventListener("click", startQuiz);
+    
+    backToSetupBtn.addEventListener("click", () => {
+      if (quizInProgress) {
+        abandonQuizModal.classList.remove('hidden');
+      } else {
+        quizArea.classList.add("hidden");
+        quizSetup.classList.remove("hidden");
+      }
+    });
+
+    async function startQuiz() {
+      loadingIndicator.classList.remove("hidden");
+      quizSetup.classList.add("hidden");
+      quizArea.classList.add("hidden");
+      noWordsMessage.classList.add("hidden");
+
+      try {
+        const response = await fetch(`/get-words/?section_id=${sectionId}`);
+        const data = await response.json();
+        allWords = data.words;
+
+        if (allWords.length === 0) {
+          loadingIndicator.classList.add("hidden");
+          noWordsMessage.classList.remove("hidden");
+          return;
+        }
+
+        quizWords = [...allWords].sort(() => Math.random() - 0.5);
+        totalQuestions = quizWords.length;
+        currentWordIndex = 0;
+        correctAnswers = 0;
+        answerSelected = false;
+        quizAnswers = [];
+
+        loadingIndicator.classList.add("hidden");
+        quizArea.classList.remove("hidden");
+        quizCard.classList.remove("hidden");
+        quizResults.classList.add("hidden");
+        quizInProgress = true;
+
+        showNextWord();
+      } catch (error) {
+        console.error("Error starting quiz:", error);
+        loadingIndicator.classList.add("hidden");
+        noWordsMessage.classList.remove("hidden");
+      }
+    }
+
+    function generateOptions(currentWord) {
+      const options = [];
+      
+      if (currentQuizType === "translation-to-word") {
+        const correctAnswer = currentWord.word;
+        options.push(correctAnswer);
+        
+        // Get unique wrong words that aren't the correct answer
+        const wrongWords = allWords
+          .filter(w => w.word.toLowerCase() !== correctAnswer.toLowerCase())
+          .map(w => w.word)
+          .filter((value, index, self) => self.indexOf(value) === index) // Remove duplicates
+          .filter(w => w.toLowerCase() !== correctAnswer.toLowerCase()); // Ensure not matching correct answer
+        
+        // Shuffle and take 3
+        const shuffled = wrongWords.sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 3 && i < shuffled.length; i++) {
+          options.push(shuffled[i]);
+        }
+      } else {
+        const correctAnswer = currentWord.translation || currentWord.meaning;
+        options.push(correctAnswer);
+        
+        // Get unique wrong translations/meanings that aren't the correct answer
+        const wrongAnswers = allWords
+          .filter(w => w.id !== currentWord.id) // Exclude current word entirely
+          .map(w => w.translation || w.meaning)
+          .filter((value, index, self) => self.indexOf(value) === index && value !== correctAnswer); // Remove duplicates and correct answer
+        
+        // Shuffle and take 3
+        const shuffled = wrongAnswers.sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 3 && i < shuffled.length; i++) {
+          options.push(shuffled[i]);
+        }
+      }
+      
+      // Fill with placeholders if not enough options
+      while (options.length < 4) {
+        options.push("Option " + (options.length + 1));
+      }
+      
+      return options.sort(() => Math.random() - 0.5);
+    }
+
+    function showNextWord() {
+      if (currentWordIndex >= quizWords.length) {
+        showResults();
+        return;
+      }
+
+      answerSelected = false;
+      optionsContainer.innerHTML = "";
+      feedbackMessage.classList.add("hidden");
+      feedbackMessage.className = "mt-4 text-center font-medium hidden";
+      nextWordBtn.classList.add("hidden");
+
+      const progress = (currentWordIndex / quizWords.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      progressText.textContent = `Question ${currentWordIndex + 1}/${quizWords.length}`;
+      scoreText.textContent = `${correctAnswers}/${quizWords.length}`;
+
+      const currentWord = quizWords[currentWordIndex];
+      
+      if (currentQuizType === "translation-to-word") {
+        quizPrompt.textContent = "What is the word for this translation?";
+        questionText.textContent = currentWord.translation || currentWord.meaning;
+      } else {
+        quizPrompt.textContent = "What is the translation of this word?";
+        questionText.textContent = currentWord.word;
+      }
+
+      const options = generateOptions(currentWord);
+      
+      options.forEach((option) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full p-3 text-left bg-[#1a1a1a] border border-[#2a2a2a] text-gray-300 rounded-lg hover:bg-[#222] transition-colors cursor-pointer";
+        btn.textContent = option;
+        btn.addEventListener("click", () => handleOptionSelect(option, currentWord, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOptionSelect(selected, currentWord, btn) {
+      if (answerSelected) return;
+      
+      answerSelected = true;
+      const correctAnswer = currentQuizType === "translation-to-word" ? currentWord.word : (currentWord.translation || currentWord.meaning);
+      const isCorrect = selected === correctAnswer;
+      
+      quizAnswers.push({
+        word_id: currentWord.id,
+        question: currentQuizType === "translation-to-word" ? (currentWord.translation || currentWord.meaning) : currentWord.word,
+        selected_option: selected,
+        correct_option: correctAnswer,
+        is_correct: isCorrect
+      });
+      
+      const buttons = optionsContainer.querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+      
+      if (isCorrect) {
+        btn.classList.add("bg-green-600", "border-green-500");
+        feedbackMessage.textContent = "Correct!";
+        feedbackMessage.classList.add("text-green-400");
+        correctAnswers++;
+      } else {
+        btn.classList.add("bg-red-600", "border-red-500");
+        feedbackMessage.textContent = `Incorrect. Answer: ${correctAnswer}`;
+        feedbackMessage.classList.add("text-red-400");
+        buttons.forEach(b => {
+          if (b.textContent === correctAnswer) {
+            b.classList.add("bg-green-600", "border-green-500");
+          }
+        });
+      }
+      
+      scoreText.textContent = `${correctAnswers}/${quizWords.length}`;
+      nextWordBtn.classList.remove("hidden");
+    }
+
+    nextWordBtn.addEventListener("click", () => {
+      currentWordIndex++;
+      showNextWord();
+    });
+
+    async function showResults() {
+      quizInProgress = false;
+      quizCard.classList.add("hidden");
+      quizResults.classList.remove("hidden");
+
+      const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+      finalScore.textContent = `${correctAnswers}/${totalQuestions} (${percentage}%)`;
+
+      if (percentage >= 90) {
+        performanceMessage.textContent = "Excellent! You're a vocabulary master!";
+      } else if (percentage >= 70) {
+        performanceMessage.textContent = "Great job! You know your words well!";
+      } else if (percentage >= 50) {
+        performanceMessage.textContent = "Good effort! Keep practicing!";
+      } else {
+        performanceMessage.textContent = "Keep learning! You'll get better!";
+      }
+      
+      try {
+        const response = await fetch("/save-quiz-result/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+          },
+          body: JSON.stringify({
+            section_id: sectionId,
+            quiz_type: currentQuizType,
+            total_questions: totalQuestions,
+            correct_answers: correctAnswers,
+            answers: quizAnswers
+          })
+        });
+        
+        if (response.ok) {
+          location.reload();
+        }
+      } catch (error) {
+        console.error("Error saving quiz result:", error);
+      }
+    }
+
+    restartQuizBtn.addEventListener("click", () => {
+      quizWords = [...allWords].sort(() => Math.random() - 0.5);
+      currentWordIndex = 0;
+      correctAnswers = 0;
+      answerSelected = false;
+      quizAnswers = [];
+      quizInProgress = true;
+
+      quizResults.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+      showNextWord();
+    });
+
+    // Quiz history result card clicks
+    document.querySelectorAll('.result-card[data-result-id]').forEach(card => {
+      card.addEventListener('click', function() {
+        const resultId = this.dataset.resultId;
+        const quizType = this.dataset.quizType;
+        const detailsDiv = this.querySelector('.result-details');
+        const expandIcon = this.querySelector('.expand-icon');
+        
+        if (detailsDiv.classList.contains('hidden')) {
+          const answers = JSON.parse(this.dataset.answers || '[]');
+          const correctWords = answers.filter(a => a.is_correct);
+          const incorrectWords = answers.filter(a => !a.is_correct);
+          
+          const correctBgClass = quizType === 'translation-to-word' ? 'text-yellow-300' : 'text-green-300';
+          
+          if (quizType === 'translation-to-word') {
+            const correctDiv = document.getElementById(`correct-me-${resultId}`) || document.getElementById(`correct-${resultId}`);
+            const incorrectDiv = document.getElementById(`incorrect-me-${resultId}`) || document.getElementById(`incorrect-${resultId}`);
+            
+            if (correctDiv) {
+              correctDiv.innerHTML = correctWords.map(w => `<div>${w.question}</div>`).join('') || '<div class="text-gray-600">None</div>';
+            }
+            if (incorrectDiv) {
+              incorrectDiv.innerHTML = incorrectWords.map(w => `<div>${w.question} → ${w.correct_option}</div>`).join('') || '<div class="text-gray-600">None</div>';
+            }
+          } else {
+            const correctDiv = document.getElementById(`correct-wtt-${resultId}`) || document.getElementById(`correct-${resultId}`);
+            const incorrectDiv = document.getElementById(`incorrect-wtt-${resultId}`) || document.getElementById(`incorrect-${resultId}`);
+            
+            if (correctDiv) {
+              correctDiv.innerHTML = correctWords.map(w => `<div>${w.question}</div>`).join('') || '<div class="text-gray-600">None</div>';
+            }
+            if (incorrectDiv) {
+              incorrectDiv.innerHTML = incorrectWords.map(w => `<div>${w.question} → ${w.correct_option}</div>`).join('') || '<div class="text-gray-600">None</div>';
+            }
+          }
+          
+          detailsDiv.classList.remove('hidden');
+        } else {
+          detailsDiv.classList.add('hidden');
+        }
+      });
+    });
+
+    // Friend quiz toggle buttons
+    document.querySelectorAll('.friend-quiz-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const friend = this.dataset.friend;
+        
+        document.querySelectorAll('.friend-quiz-toggle-btn').forEach(b => {
+          b.className = 'friend-quiz-toggle-btn px-3 py-1.5 bg-purple-600/30 hover:bg-purple-600/50 text-purple-300 rounded-full text-xs font-medium cursor-pointer';
+        });
+        
+        if (friend === 'me') {
+          this.className = 'friend-quiz-toggle-btn px-3 py-1.5 bg-green-600 text-white rounded-full text-xs font-medium cursor-pointer';
+        } else {
+          this.className = 'friend-quiz-toggle-btn px-3 py-1.5 bg-purple-600 text-white rounded-full text-xs font-medium cursor-pointer';
+        }
+        
+        document.querySelectorAll('.friend-quiz-content').forEach(section => {
+          section.classList.add('hidden');
+        });
+        document.getElementById(`quiz-section-${friend}`).classList.remove('hidden');
+      });
+    });
+  });
+</script>
+
+{% endblock content %}

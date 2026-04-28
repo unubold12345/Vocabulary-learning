@@ -1,0 +1,877 @@
+<!--home/templates/home/vocabulary_converter.html-->
+{% extends 'base.html' %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vocabulary Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    />
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(
+                135deg,
+                #0f0f23 0%,
+                #1a1a2e 50%,
+                #16213e 100%
+            );
+        }
+        .glass-effect {
+            background: rgba(30, 30, 46, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .input-field {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .word-row:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .duplicate-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .duplicate-warning:hover {
+            background: rgba(245, 158, 11, 0.15);
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="text-gray-200 p-4 sm:p-8">
+    <!-- Main Container -->
+    <div class="glass-effect rounded-2xl shadow-2xl p-6 sm:p-10 w-full max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-gray-200 mb-2">Vocabulary Converter</h1>
+            <p class="text-gray-400">Upload JSONL files and convert them to vocabulary entries</p>
+        </div>
+
+        <!-- Three Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Section 1: File Upload -->
+            <div class="glass-effect rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-gray-200 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Upload JSONL File
+                </h2>
+                <div class="mb-4">
+                    <div class="border-2 border-dashed border-gray-700 rounded-xl p-8 text-center hover:border-blue-500 transition-colors cursor-pointer"
+                         id="drop-zone">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="text-gray-400 mb-2">Drop your JSONL file here or click to upload</p>
+                        <p class="text-sm text-gray-500">Supports .jsonl format</p>
+                        <input type="file" id="jsonl-file" accept=".jsonl,.json" class="hidden" />
+                    </div>
+                    <div id="file-info" class="mt-4 hidden">
+                        <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                <span id="file-name" class="text-gray-300"></span>
+                            </div>
+                            <button id="remove-file" class="text-red-400 hover:text-red-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button id="parse-file" 
+                        class="btn-primary w-full py-3 px-4 rounded-xl font-medium text-white disabled:opacity-50"
+                        disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    Parse File
+                </button>
+            </div>
+
+            <!-- Section 2: Section Selection -->
+            <div class="glass-effect rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-gray-200 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    Select Section
+                </h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                        Choose a section to add words to:
+                    </label>
+                    <select id="section-select" 
+                            class="input-field w-full px-4 py-3 text-gray-200 rounded-xl mb-4"
+                            disabled>
+                        <option value="">Loading sections...</option>
+                    </select>
+                    
+                    <div id="section-info" class="hidden">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <h3 class="font-medium text-gray-300 mb-2" id="selected-section-name"></h3>
+                            <p class="text-sm text-gray-400" id="selected-section-description"></p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-xs bg-blue-600 text-white px-2 py-1 rounded" id="selected-section-word-count"></span>
+                                <span class="text-xs text-gray-400 ml-2" id="selected-section-type"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div id="progress-container" class="hidden mb-4">
+                    <div class="flex justify-between text-sm text-gray-400 mb-1">
+                        <span>Adding words...</span>
+                        <span id="progress-text">0/0</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div id="progress-bar" class="progress-bar bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button id="add-words" 
+                        class="btn-primary w-full py-3 px-4 rounded-xl font-medium text-white disabled:opacity-50"
+                        disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Words to Section
+                </button>
+            </div>
+
+            <!-- Section 3: Preview -->
+            <div class="glass-effect rounded-2xl p-6 lg:col-span-1">
+                <h2 class="text-xl font-bold text-gray-200 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" />
+                    </svg>
+                    Preview Words (<span id="word-count">0</span>)
+                </h2>
+                <div class="text-center mb-4">
+                    <p class="text-gray-400 text-sm">Upload a JSONL file to preview vocabulary words</p>
+                </div>
+                <div id="preview-container" class="max-h-96 overflow-y-auto">
+                    <!-- Words will be dynamically added here -->
+                    <div class="text-center py-8 text-gray-500" id="empty-preview">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2 2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <p>No words to preview yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Box -->
+        <div id="message-box" class="mt-6 p-4 rounded-xl text-center font-medium transition-all duration-300 opacity-0 hidden"></div>
+    </div>
+
+    <!-- Word Detail Modal -->
+    <div id="word-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-4">
+        <div class="glass-effect rounded-2xl p-6 w-full max-w-lg m-4">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-700">
+                <h3 id="modal-word" class="text-2xl font-bold text-gray-200"></h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-200 p-1 rounded-full hover:bg-gray-700">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="mt-5 space-y-4">
+                <div>
+                    <h4 class="font-semibold text-base text-gray-300 mb-2">Translation:</h4>
+                    <p id="modal-translation" class="text-gray-300 text-sm leading-relaxed p-3 bg-gray-800 rounded-lg"></p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base text-gray-300 mb-2">Meaning:</h4>
+                    <p id="modal-meaning" class="text-gray-300 text-sm leading-relaxed p-3 bg-gray-800 rounded-lg"></p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base text-gray-300 mb-2">When to Use:</h4>
+                    <p id="modal-when-to-use" class="text-gray-300 text-sm leading-relaxed p-3 bg-gray-800 rounded-lg"></p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-base text-gray-300 mb-2">Examples:</h4>
+                    <div id="modal-examples" class="space-y-2 max-h-40 overflow-y-auto p-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // DOM Elements
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('jsonl-file');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const removeFileBtn = document.getElementById('remove-file');
+        const parseFileBtn = document.getElementById('parse-file');
+        const sectionSelect = document.getElementById('section-select');
+        const sectionInfo = document.getElementById('section-info');
+        const addWordsBtn = document.getElementById('add-words');
+        const previewContainer = document.getElementById('preview-container');
+        const emptyPreview = document.getElementById('empty-preview');
+        const wordCount = document.getElementById('word-count');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const messageBox = document.getElementById('message-box');
+        const wordModal = document.getElementById('word-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        let selectedFile = null;
+        let parsedWords = [];
+        let selectedSectionId = null;
+        let sections = [];
+        let isCheckingDuplicates = false;
+
+        // Utility functions
+        function getCsrfToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-green-500', 'bg-red-500', 'bg-yellow-500', 'bg-blue-500');
+            if (type === 'success') {
+                messageBox.classList.add('bg-green-600', 'text-white');
+            } else if (type === 'error') {
+                messageBox.classList.add('bg-red-600', 'text-white');
+            } else if (type === 'warning') {
+                messageBox.classList.add('bg-yellow-600', 'text-white');
+            } else if (type === 'info') {
+                messageBox.classList.add('bg-blue-600', 'text-white');
+            }
+            messageBox.classList.add('opacity-100');
+
+            // Adjust timeout based on message length
+            const timeout = Math.min(5000, Math.max(3000, message.length * 50));
+            
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100');
+                messageBox.classList.add('opacity-0');
+                setTimeout(() => messageBox.classList.add('hidden'), 300);
+            }, timeout);
+        }
+
+        // New function to check if word exists
+        async function checkWordExists(word) {
+            try {
+                const response = await fetch('/check-word/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        word: word,
+                        // We're not providing section_id to check across all sections
+                    })
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                }
+                return null;
+            } catch (error) {
+                console.error('Error checking word:', error);
+                return null;
+            }
+        }
+
+        // Function to check all parsed words for duplicates
+        async function checkForDuplicates() {
+            if (parsedWords.length === 0) return 0;
+            
+            isCheckingDuplicates = true;
+            
+            // Show progress container for duplicate checking
+            progressContainer.classList.remove('hidden');
+            progressBar.classList.remove('bg-green-500');
+            progressBar.classList.add('bg-blue-500');
+            progressText.textContent = `Checking duplicates 0/${parsedWords.length}`;
+            
+            // Check each word for duplicates
+            let duplicateCount = 0;
+            for (let i = 0; i < parsedWords.length; i++) {
+                const word = parsedWords[i];
+                
+                // Update progress
+                const progress = ((i + 1) / parsedWords.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `Checking duplicates ${i + 1}/${parsedWords.length}`;
+                
+                try {
+                    const duplicateInfo = await checkWordExists(word.word);
+                    
+                    if (duplicateInfo && duplicateInfo.exists) {
+                        word.duplicate = {
+                            exists: true,
+                            existing_section: duplicateInfo.existing_section || 'another section'
+                        };
+                        duplicateCount++;
+                    } else {
+                        word.duplicate = { exists: false };
+                    }
+                } catch (error) {
+                    console.error('Error checking word:', word.word, error);
+                    word.duplicate = { exists: false };
+                }
+            }
+            
+            // Hide progress container after checking
+            progressContainer.classList.add('hidden');
+            progressBar.style.width = '0%';
+            progressBar.classList.remove('bg-blue-500');
+            progressBar.classList.add('bg-green-500');
+            
+            isCheckingDuplicates = false;
+            
+            return duplicateCount;
+        }
+
+        // File Upload Handling
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-blue-500', 'bg-blue-500/10');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-blue-500', 'bg-blue-500/10');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-500', 'bg-blue-500/10');
+            
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file.type !== 'application/json' && !file.name.endsWith('.json') && !file.name.endsWith('.jsonl')) {
+                showMessage('Please upload a JSON or JSONL file', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileInfo.classList.remove('hidden');
+            parseFileBtn.disabled = false;
+            
+            // Clear previous parsed words
+            parsedWords = [];
+            updatePreview();
+        }
+
+        removeFileBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.add('hidden');
+            parseFileBtn.disabled = true;
+            parsedWords = [];
+            updatePreview();
+            addWordsBtn.disabled = true;
+        });
+
+        // Parse File
+        parseFileBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // Disable button and show loading
+            parseFileBtn.disabled = true;
+            parseFileBtn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 mr-2 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Parsing...
+            `;
+
+            try {
+                const text = await selectedFile.text();
+                parsedWords = parseJSONL(text);
+                
+                if (parsedWords.length === 0) {
+                    showMessage('No valid words found in the file', 'error');
+                    parseFileBtn.disabled = false;
+                    parseFileBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        Parse File
+                    `;
+                    return;
+                }
+                
+                // Clear any existing duplicate info
+                parsedWords.forEach(word => {
+                    word.duplicate = { exists: false };
+                });
+                
+                showMessage(`Successfully parsed ${parsedWords.length} words. Checking for duplicates...`, 'info');
+                
+                // CHECK FOR DUPLICATES FIRST, BEFORE UPDATING PREVIEW
+                const duplicateCount = await checkForDuplicates();
+                
+                // NOW update the preview with duplicate information
+                updatePreview();
+                
+                if (duplicateCount > 0) {
+                    showMessage(`${duplicateCount} duplicate word(s) found. They will be skipped when adding.`, 'info');
+                } else {
+                    showMessage(`No duplicates found. Ready to add ${parsedWords.length} words.`, 'success');
+                }
+                
+                // Enable add words button if section is selected AND we have words
+                addWordsBtn.disabled = !selectedSectionId || parsedWords.length === 0;
+                
+            } catch (error) {
+                showMessage('Error parsing file: ' + error.message, 'error');
+            } finally {
+                parseFileBtn.disabled = false;
+                parseFileBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    Parse File
+                `;
+            }
+        });
+
+        function parseJSONL(text) {
+            const lines = text.trim().split('\n');
+            const words = [];
+            
+            for (const line of lines) {
+                try {
+                    const data = JSON.parse(line.trim());
+                    if (data.word && data.meaning) {
+                        // Handle translation
+                        let translation = '';
+                        if (data.translation) {
+                            translation = data.translation;
+                        } else if (data.word.includes('(') && data.word.includes(')')) {
+                            // Try to extract translation from parentheses in word
+                            const match = data.word.match(/\((.*?)\)/);
+                            if (match) {
+                                translation = match[1];
+                                data.word = data.word.replace(`(${translation})`, '').trim();
+                            }
+                        }
+                        
+                        // Handle examples
+                        let examples = [];
+                        if (Array.isArray(data.examples)) {
+                            examples = data.examples;
+                        } else if (data.example) {
+                            examples = [data.example];
+                        }
+                        
+                        words.push({
+                            word: data.word,
+                            translation: translation,  // Add translation
+                            meaning: data.meaning,
+                            when_to_use: data.when_to_use || data.whenToUse || '',
+                            examples: examples,
+                            category: data.category || '',
+                            duplicate: { exists: false } // Initialize duplicate flag
+                        });
+                    }
+                } catch (e) {
+                    console.error('Error parsing line:', e);
+                }
+            }
+            
+            return words;
+        }
+
+        // Load Sections
+        async function loadSections() {
+            try {
+                const response = await fetch('/get-sections/');
+                if (!response.ok) throw new Error('Failed to fetch sections');
+                
+                const data = await response.json();
+                sections = data.sections;
+                
+                sectionSelect.innerHTML = '<option value="">Select a section</option>';
+                sections.forEach(section => {
+                    const option = document.createElement('option');
+                    option.value = section.id;
+                    option.textContent = `${section.name} (${section.word_count} words)`;
+                    option.dataset.section = JSON.stringify(section);
+                    sectionSelect.appendChild(option);
+                });
+                
+                sectionSelect.disabled = false;
+            } catch (error) {
+                showMessage('Error loading sections', 'error');
+            }
+        }
+
+        // Section Selection
+        sectionSelect.addEventListener('change', (e) => {
+            selectedSectionId = e.target.value;
+            
+            if (selectedSectionId) {
+                const sectionData = JSON.parse(e.target.selectedOptions[0].dataset.section);
+                
+                document.getElementById('selected-section-name').textContent = sectionData.name;
+                document.getElementById('selected-section-description').textContent = 
+                    sectionData.description || 'No description';
+                document.getElementById('selected-section-word-count').textContent = 
+                    `${sectionData.word_count} words`;
+                document.getElementById('selected-section-type').textContent = 
+                    sectionData.is_daily ? 'Daily Section' : 'Regular Section';
+                
+                sectionInfo.classList.remove('hidden');
+                // Enable add words button if words are parsed and not checking duplicates
+                addWordsBtn.disabled = parsedWords.length === 0 || isCheckingDuplicates;
+            } else {
+                sectionInfo.classList.add('hidden');
+                addWordsBtn.disabled = true;
+            }
+        });
+
+        // Update Preview
+        function updatePreview() {
+            wordCount.textContent = parsedWords.length;
+            
+            if (parsedWords.length === 0) {
+                emptyPreview.classList.remove('hidden');
+                addWordsBtn.disabled = true;
+                return;
+            }
+            
+            emptyPreview.classList.add('hidden');
+            previewContainer.innerHTML = '';
+            
+            let duplicateCount = 0;
+            
+            parsedWords.forEach((word, index) => {
+                const wordElement = document.createElement('div');
+                
+                // Check if word is a duplicate
+                const isDuplicate = word.duplicate && word.duplicate.exists;
+                if (isDuplicate) duplicateCount++;
+                
+                // Create display text with translation
+                const displayText = word.translation ? 
+                    `${word.word} (${word.translation})` : 
+                    word.word;
+                
+                // Create duplicate warning HTML
+                let duplicateWarningHTML = '';
+                if (isDuplicate) {
+                    duplicateWarningHTML = `
+                        <div class="mt-1 mb-2 p-2 bg-yellow-900/40 border border-yellow-700/50 rounded text-yellow-200 text-xs">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                                <span class="font-medium">Already exists in: "${word.duplicate.existing_section}"</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Set CSS classes based on duplicate status
+                wordElement.className = `word-row rounded-lg p-4 mb-3 cursor-pointer transition-all ${isDuplicate ? 'duplicate-warning' : 'bg-gray-800 hover:bg-gray-700'}`;
+                
+                // Create word content
+                wordElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-${isDuplicate ? '1' : '2'}">
+                        <div class="flex items-center">
+                            <h3 class="font-bold text-lg ${isDuplicate ? 'text-yellow-200' : 'text-gray-100'}">
+                                ${displayText}
+                                ${isDuplicate ? 
+                                    '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline ml-2 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">' +
+                                        '<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />' +
+                                    '</svg>' : 
+                                    ''}
+                            </h3>
+                        </div>
+                        <span class="text-xs ${isDuplicate ? 'bg-yellow-800 text-yellow-100' : 'bg-gray-700 text-gray-300'} px-2 py-1 rounded">${index + 1}</span>
+                    </div>
+                    
+                    ${duplicateWarningHTML}
+                    
+                    <p class="${isDuplicate ? 'text-yellow-300/90' : 'text-gray-400'} text-sm mb-2 line-clamp-2">${word.meaning}</p>
+                    
+                    <div class="flex justify-between items-center ${isDuplicate ? 'mt-1' : 'mt-2'}">
+                        <span class="text-xs ${isDuplicate ? 'text-yellow-400/80' : 'text-gray-500'}">${word.examples.length} example(s)</span>
+                        <button class="view-word-btn ${isDuplicate ? 'text-yellow-400 hover:text-yellow-300' : 'text-blue-400 hover:text-blue-300'} text-sm">
+                            View Details
+                        </button>
+                    </div>
+                `;
+                
+                wordElement.addEventListener('click', () => showWordDetails(word));
+                previewContainer.appendChild(wordElement);
+            });
+            
+            // Add a duplicate summary at the bottom if there are duplicates
+            if (duplicateCount > 0) {
+                const summaryElement = document.createElement('div');
+                summaryElement.className = 'mt-4 p-3 bg-yellow-900/30 border border-yellow-700 rounded-lg';
+                summaryElement.innerHTML = `
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        <span class="text-yellow-200 text-sm">
+                            <strong>${duplicateCount} word${duplicateCount !== 1 ? 's' : ''}</strong> already exist${duplicateCount !== 1 ? '' : 's'} in your vocabulary and will be skipped.
+                        </span>
+                    </div>
+                `;
+                previewContainer.appendChild(summaryElement);
+            }
+            
+            // Update add words button state
+            addWordsBtn.disabled = !selectedSectionId || parsedWords.length === 0 || isCheckingDuplicates;
+        }
+
+        // Show Word Details
+        function showWordDetails(word) {
+            // Clear modal content first to prevent duplicate messages
+            const displayText = word.translation ? 
+                `${word.word} (${word.translation})` : 
+                word.word;
+            document.getElementById('modal-word').textContent = displayText;
+            document.getElementById('modal-translation').textContent = word.translation || 'No translation provided';
+            document.getElementById('modal-meaning').textContent = word.meaning;
+            document.getElementById('modal-when-to-use').textContent = word.when_to_use || 'Not specified';
+            
+            const examplesContainer = document.getElementById('modal-examples');
+            examplesContainer.innerHTML = '';
+            
+            if (word.examples && word.examples.length > 0) {
+                word.examples.forEach(example => {
+                    const exampleElement = document.createElement('p');
+                    exampleElement.className = 'text-gray-300 text-sm italic p-2 bg-gray-800/50 rounded';
+                    exampleElement.textContent = `• ${example}`;
+                    examplesContainer.appendChild(exampleElement);
+                });
+            } else {
+                examplesContainer.innerHTML = '<p class="text-gray-500 text-sm italic">No examples provided</p>';
+            }
+            
+            // Create a container for the duplicate info
+            const modalContent = wordModal.querySelector('.mt-5.space-y-4');
+            
+            // Remove any existing duplicate info
+            const existingDuplicateInfo = modalContent.querySelector('.duplicate-info-container');
+            if (existingDuplicateInfo) {
+                existingDuplicateInfo.remove();
+            }
+            
+            // Add duplicate info if exists (only once)
+            if (word.duplicate && word.duplicate.exists) {
+                const duplicateInfoContainer = document.createElement('div');
+                duplicateInfoContainer.className = 'duplicate-info-container mt-4 p-3 bg-yellow-900/30 border border-yellow-700 rounded';
+                duplicateInfoContainer.innerHTML = `
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        <span class="text-yellow-200">This word already exists in your "<strong>${word.duplicate.existing_section}</strong>" section</span>
+                    </div>
+                `;
+                
+                // Add the duplicate info container to the modal
+                modalContent.appendChild(duplicateInfoContainer);
+            }
+            
+            wordModal.classList.remove('hidden');
+        }
+
+        // Add Words to Section
+        addWordsBtn.addEventListener('click', async () => {
+            if (!selectedSectionId || parsedWords.length === 0 || isCheckingDuplicates) return;
+
+            // Filter out duplicate words
+            const uniqueWords = parsedWords.filter(word => !word.duplicate || !word.duplicate.exists);
+            const duplicateWords = parsedWords.filter(word => word.duplicate && word.duplicate.exists);
+            
+            if (uniqueWords.length === 0) {
+                showMessage('All words already exist in your vocabulary!', 'error');
+                return;
+            }
+
+            // Show confirmation for adding words (including duplicate info)
+            let confirmMessage = `Add ${uniqueWords.length} new word(s) to the selected section?`;
+            if (duplicateWords.length > 0) {
+                confirmMessage += `\n(${duplicateWords.length} duplicate word(s) will be skipped)`;
+            }
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+
+            addWordsBtn.disabled = true;
+            parseFileBtn.disabled = true;
+            sectionSelect.disabled = true;
+            progressContainer.classList.remove('hidden');
+            progressText.textContent = `Adding words 0/${uniqueWords.length}`;
+            
+            let successCount = 0;
+            let errorCount = 0;
+            
+            for (let i = 0; i < uniqueWords.length; i++) {
+                const word = uniqueWords[i];
+                
+                // Update progress
+                const progress = ((i + 1) / uniqueWords.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `Adding words ${i + 1}/${uniqueWords.length}`;
+                
+                try {
+                    const response = await fetch('/add-word/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCsrfToken(),
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            word: word.word,
+                            translation: word.translation,  // Add translation
+                            meaning: word.meaning,
+                            examples: word.examples,
+                            when_to_use: word.when_to_use,
+                            section_id: selectedSectionId
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                } catch (error) {
+                    errorCount++;
+                }
+                
+                // Small delay to prevent overwhelming the server
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // Update progress bar to complete
+            progressBar.style.width = '100%';
+            progressText.textContent = `Added ${successCount}/${uniqueWords.length} words`;
+            
+            // Show result message
+            let message = '';
+            if (duplicateWords.length > 0) {
+                message = `Skipped ${duplicateWords.length} duplicate word(s). `;
+            }
+            
+            if (errorCount === 0) {
+                message += `Successfully added ${successCount} new word(s)!`;
+                showMessage(message, 'success');
+            } else {
+                message += `Added ${successCount} words, ${errorCount} failed`;
+                showMessage(message, 'error');
+            }
+            
+            // Reset after delay
+            setTimeout(() => {
+                progressContainer.classList.add('hidden');
+                progressBar.style.width = '0%';
+                
+                // Refresh section data
+                loadSections();
+                
+                // Clear everything
+                parsedWords = [];
+                selectedFile = null;
+                fileInput.value = '';
+                fileInfo.classList.add('hidden');
+                updatePreview();
+                
+                // Reset buttons and selections
+                addWordsBtn.disabled = true;
+                parseFileBtn.disabled = true;
+                sectionSelect.disabled = false;
+                sectionSelect.value = '';
+                sectionInfo.classList.add('hidden');
+                selectedSectionId = null;
+                
+                // Restore parse button text
+                parseFileBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    Parse File
+                `;
+            }, 2000);
+        });
+
+        // Modal close
+        closeModalBtn.addEventListener('click', () => {
+            wordModal.classList.add('hidden');
+        });
+
+        wordModal.addEventListener('click', (e) => {
+            if (e.target === wordModal) {
+                wordModal.classList.add('hidden');
+            }
+        });
+
+        // Initialize
+        loadSections();
+    });
+</script>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %} {% block content %}
+
+<div id="home-container" class="w-full md:max-w-7xl md:mx-auto px-0 md:px-8 py-3 md:py-8">
+  <!-- Stats Row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 md:mb-8">
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-5 hover:border-[#3a3a3a] transition-colors">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-2xl">📚</span>
+        <p class="text-gray-500 text-xs md:text-sm">Total Words</p>
+      </div>
+      <p class="text-2xl md:text-3xl font-bold text-white">{{ total_words }}</p>
+    </div>
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-5 hover:border-[#3a3a3a] transition-colors">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-2xl">✅</span>
+        <p class="text-gray-500 text-xs md:text-sm">Words Learned</p>
+      </div>
+      <p class="text-2xl md:text-3xl font-bold text-green-400">{{ learned_words }}</p>
+    </div>
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-5 hover:border-[#3a3a3a] transition-colors">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-2xl">📁</span>
+        <p class="text-gray-500 text-xs md:text-sm">Sections</p>
+      </div>
+      <p class="text-2xl md:text-3xl font-bold text-white">{{ total_sections }}</p>
+    </div>
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-5 hover:border-[#3a3a3a] transition-colors">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-2xl">🏆</span>
+        <p class="text-gray-500 text-xs md:text-sm">Quizzes</p>
+      </div>
+      <p class="text-2xl md:text-3xl font-bold text-white">{{ total_quizzes }}</p>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+    <!-- Left Column (2/3 width on large screens) -->
+    <div class="lg:col-span-2 space-y-4 md:space-y-6">
+      <!-- Word of the Day -->
+      {% if word_of_day %}
+      <div class="bg-gradient-to-br from-[#1f2937] to-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-6">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xl">💡</span>
+          <h2 class="text-lg md:text-xl font-semibold text-white">Word of the Day</h2>
+        </div>
+        <div class="bg-[#0f0f0f] border border-[#1a1a1a] rounded-none p-4">
+          <h3 class="text-xl md:text-2xl font-bold text-white mb-2">{{ word_of_day.word }}</h3>
+          {% if word_of_day.translation %}
+          <p class="text-gray-400 text-sm md:text-base mb-3">{{ word_of_day.translation }}</p>
+          {% endif %}
+          <p class="text-gray-300 text-sm md:text-base">{{ word_of_day.meaning }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recent Words -->
+      <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg md:text-xl font-semibold text-white">📝 Recent Words</h2>
+          <a href="/vocabulary/" class="text-gray-500 text-xs md:text-sm hover:text-white transition-colors">View All →</a>
+        </div>
+        {% if recent_words %}
+        <div class="space-y-2 md:space-y-3">
+          {% for word in recent_words %}
+          <div class="flex items-center justify-between p-3 bg-[#111] border border-[#1a1a1a] rounded-none hover:border-[#2a2a2a] transition-colors">
+            <div class="flex-1 min-w-0">
+              <p class="text-white font-medium text-sm md:text-base truncate">{{ word.word }}</p>
+              {% if word.translation %}
+              <p class="text-gray-500 text-xs md:text-sm truncate">{{ word.translation }}</p>
+              {% endif %}
+            </div>
+            <span class="text-gray-600 text-xs ml-3 shrink-0">{{ word.created_at|date:"M d" }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-sm">No words added yet</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column (1/3 width on large screens) -->
+    <div class="space-y-4 md:space-y-6">
+      <!-- Quick Actions -->
+      <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-6">
+        <h2 class="text-lg md:text-xl font-semibold text-white mb-4">⚡ Quick Actions</h2>
+        <div class="space-y-3">
+          <a href="/vocabulary/" class="flex items-center gap-3 p-3 bg-[#111] border border-[#1a1a1a] rounded-none hover:bg-[#1a1a1a] hover:border-[#2a2a2a] transition-colors">
+            <span class="text-xl">➕</span>
+            <span class="text-white text-sm md:text-base">Add New Word</span>
+          </a>
+          <a href="/vocabulary_quiz/" class="flex items-center gap-3 p-3 bg-[#111] border border-[#1a1a1a] rounded-none hover:bg-[#1a1a1a] hover:border-[#2a2a2a] transition-colors">
+            <span class="text-xl">🎯</span>
+            <span class="text-white text-sm md:text-base">Start Quiz</span>
+          </a>
+          <a href="/vocabulary/" class="flex items-center gap-3 p-3 bg-[#111] border border-[#1a1a1a] rounded-none hover:bg-[#1a1a1a] hover:border-[#2a2a2a] transition-colors">
+            <span class="text-xl">📁</span>
+            <span class="text-white text-sm md:text-base">Manage Sections</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Quizzes -->
+      <div class="bg-[#141414] border border-[#2a2a2a] rounded-none p-4 md:p-6">
+        <h2 class="text-lg md:text-xl font-semibold text-white mb-4">📊 Recent Quizzes</h2>
+        {% if recent_quizzes %}
+        <div class="space-y-2 md:space-y-3">
+          {% for quiz in recent_quizzes %}
+          <div class="p-3 bg-[#111] border border-[#1a1a1a] rounded-none">
+            <div class="flex items-center justify-between mb-1">
+              <p class="text-white font-medium text-sm md:text-base truncate flex-1">{{ quiz.section.name }}</p>
+              <span class="text-green-400 font-bold text-sm ml-2">{{ quiz.correct_answers }}/{{ quiz.total_questions }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <p class="text-gray-500 text-xs">{{ quiz.quiz_type|title }}</p>
+              <p class="text-gray-600 text-xs">{{ quiz.created_at|date:"M d" }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-sm">No quizzes taken yet</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

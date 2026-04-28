@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="w-full md:w-[500px] mx-auto px-4 pt-4 md:pt-4 flex flex-col items-center justify-center md:justify-start md:min-h-[calc(100vh-150px)] min-h-[calc(100vh-200px)]">
+  <div class="w-full min-w-[300px] md:min-w-[500px]">
+
+  <!-- Quiz Setup -->
+  <div id="quiz-setup" class="w-full bg-[#111] border border-[#1a1a1a] rounded-lg p-5 mb-4">
+    <h2 class="text-base font-medium text-gray-200 mb-4">Quiz Setup</h2>
+
+    <!-- Quiz Type Selection -->
+    <div class="mb-5">
+      <label class="block text-xs text-gray-500 mb-2">Quiz Type</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="quiz-type-translation-to-word" class="quiz-type-btn bg-[#1a1a1a] border border-[#2a2a2a] text-gray-300 p-3 rounded-lg text-sm cursor-pointer hover:bg-[#222]" data-type="translation-to-word">
+          Translation → Word
+        </button>
+        <button id="quiz-type-word-to-translation" class="quiz-type-btn selected bg-white border-white text-black p-3 rounded-lg text-sm cursor-pointer" data-type="word-to-translation">
+          Word → Translation
+        </button>
+      </div>
+    </div>
+
+    <!-- Timer Option -->
+    <div class="mb-5">
+      <label for="timer-toggle" class="flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" id="timer-toggle" class="w-4 h-4 rounded border-[#2a2a2a] bg-[#0f0f0f] accent-white"/>
+        <span class="text-sm text-gray-300">Enable Timer</span>
+      </label>
+      <div id="timer-options" class="hidden mt-3 grid grid-cols-3 gap-2">
+        <button type="button" class="timer-option bg-[#1a1a1a] border border-[#2a2a2a] text-gray-300 p-2 rounded-lg text-sm cursor-pointer hover:bg-[#222]" data-time="45">
+          Easy (45s)
+        </button>
+        <button type="button" class="timer-option selected bg-white border-white text-black p-2 rounded-lg text-sm cursor-pointer" data-time="30">
+          Normal (30s)
+        </button>
+        <button type="button" class="timer-option bg-[#1a1a1a] border border-[#2a2a2a] text-gray-300 p-2 rounded-lg text-sm cursor-pointer hover:bg-[#222]" data-time="15">
+          Hard (15s)
+        </button>
+      </div>
+      <input type="hidden" id="selected-timer" value="30"/>
+    </div>
+
+    <!-- Section Selection -->
+    <div class="mb-5">
+      <label class="block text-xs text-gray-500 mb-2">Select Section</label>
+      <select id="section-select" class="w-full px-3 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm">
+        <option value="">All Words</option>
+      </select>
+    </div>
+
+    <!-- Number of Questions -->
+    <div class="mb-5">
+      <div class="flex justify-between items-center mb-2">
+        <label class="text-xs text-gray-500">Number of Questions</label>
+        <span id="total-words-label" class="text-xs text-gray-500">Total: 0 words</span>
+      </div>
+      <input type="number" id="question-count" min="1" max="50" value="10" class="w-full px-3 py-2.5 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm"/>
+    </div>
+
+    <button id="start-quiz-btn" class="w-full py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Area -->
+  <div id="quiz-area" class="hidden">
+    <!-- Header with Back Button -->
+    <div class="relative mb-3">
+      <div class="flex items-center justify-between">
+        <button id="back-to-setup-btn" class="text-xs text-gray-500 hover:text-white transition-colors z-10">← Back</button>
+        <span id="timer-display" class="hidden text-lg font-bold text-white absolute left-1/2 -translate-x-1/2"></span>
+        <div class="flex items-center gap-3 z-10">
+          <span id="progress-text" class="text-xs text-gray-500">Question 1/10</span>
+          <span id="score-display" class="text-xs text-gray-500">0/0</span>
+        </div>
+      </div>
+    </div>
+    <div class="h-1 bg-[#1a1a1a] rounded-full mb-4">
+      <div id="progress-fill" class="h-full bg-white rounded-full transition-all duration-300" style="width: 10%"></div>
+    </div>
+
+    <!-- Question Card -->
+    <div id="quiz-card" class="bg-[#111] border border-[#1a1a1a] rounded-lg p-5">
+      <div id="question-box" class="bg-[#0f0f0f] rounded-lg p-4 mb-4">
+        <p id="question-text" class="text-white text-lg font-medium text-center"></p>
+      </div>
+
+      <!-- Options -->
+      <div id="options-container" class="space-y-2"></div>
+
+      <!-- Input for word-to-translation -->
+      <div id="input-container" class="hidden mt-4">
+        <input type="text" id="answer-input" placeholder="Type your answer..." class="w-full px-4 py-3 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-white text-sm"/>
+        <button id="submit-answer-btn" class="w-full mt-3 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors">Submit</button>
+      </div>
+
+      <!-- Next Button -->
+      <button id="next-btn" class="hidden w-full mt-3 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors">Next</button>
+    </div>
+  </div>
+
+  <!-- Quiz Results -->
+  <div id="quiz-results" class="hidden">
+    <div class="bg-[#111] border border-[#1a1a1a] rounded-lg p-5 text-center">
+      <h2 class="text-lg font-semibold text-white mb-2">Quiz Complete!</h2>
+      <p id="final-score" class="text-2xl font-bold text-white mb-2"></p>
+      <p id="performance-message" class="text-sm text-gray-400 mb-4"></p>
+      
+      <div class="flex gap-2">
+        <button id="restart-quiz-btn" class="flex-1 py-3 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors">Restart</button>
+        <button id="new-quiz-btn" class="flex-1 py-3 bg-[#1a1a1a] border border-[#2a2a2a] text-white font-medium rounded-lg hover:bg-[#222] transition-colors">New Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% load static %}
+<script>
+window.onerror = function(msg, url, line) {
+    console.log("Error:", msg, "at line", line);
+};
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const timerToggle = document.getElementById("timer-toggle");
+    const timerOptions = document.getElementById("timer-options");
+    const selectedTimer = document.getElementById("selected-timer");
+    
+    function toggleTimerOptions() {
+        if (timerToggle.checked) {
+            timerOptions.classList.remove("hidden");
+        } else {
+            timerOptions.classList.add("hidden");
+        }
+    }
+    
+    if (timerToggle) {
+        timerToggle.addEventListener("change", toggleTimerOptions);
+    }
+    
+    // Timer option selection
+    document.querySelectorAll(".timer-option").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll(".timer-option").forEach(function(b) {
+                b.classList.remove("selected", "bg-white", "border-white", "text-black");
+                b.classList.add("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+            });
+            btn.classList.remove("bg-[#1a1a1a]", "border-[#2a2a2a]", "text-gray-300");
+            btn.classList.add("selected", "bg-white", "border-white", "text-black");
+            if (selectedTimer) {
+                selectedTimer.value = btn.dataset.time;
+            }
+            window.selectedTimerSeconds = parseInt(btn.dataset.time);
+        });
+    });
+});
+</script>
+<script src="{% static 'js/quiz.js' %}?v=2"></script>
+
+{% endblock %}
